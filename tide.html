@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tide – read the funding tide on Hyperliquid</title>
+<meta name="description" content="Tide sends alerts when funding and liquidations on Hyperliquid markets reach extremes. $TIDE is the utility token on Elysium for alerts, history and API access.">
+<meta property="og:title" content="Tide ($TIDE) – read the funding tide on Hyperliquid">
+<meta property="og:description" content="Funding and liquidation alerts for Hyperliquid markets. Utility token on Elysium.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230D2F36'/%3E%3Cpath d='M80 300C130 190 210 190 256 280S370 380 432 236' fill='none' stroke='%23EAF2F0' stroke-width='34' stroke-linecap='round'/%3E%3Ccircle cx='432' cy='236' r='30' fill='%23E0B04A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF2F0;--surface:#F6FAF9;--ink:#0D2F36;--muted:#47676D;--line:#BCD3D0;--teal:#14707A;--brass:#9A6F12;--coral:#B8402B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B2229;--surface:#10303A;--ink:#E3F0EE;--muted:#9BB6B8;--line:#27474E;--teal:#5CC2C9;--brass:#E0B04A;--coral:#F28B74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B2229;--surface:#10303A;--ink:#E3F0EE;--muted:#9BB6B8;--line:#27474E;--teal:#5CC2C9;--brass:#E0B04A;--coral:#F28B74;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px;position:relative}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.1;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(2.5rem,6.5vw,4.6rem);font-weight:700;max-width:14ch}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;margin-bottom:.45em}
+h3{font-size:1.25rem;font-weight:600;margin-bottom:.35em}
+p{margin:0 0 1em;max-width:62ch}
+.muted{color:var(--muted)}.tag{font-size:.85rem;color:var(--muted)}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #E0B04A;outline-offset:3px}
+.hero{background:linear-gradient(180deg,#081F26 0%,#0E3640 100%);color:#E3F0EE;position:relative;overflow:hidden;padding-bottom:130px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 1.55rem Fraunces,Georgia,serif;text-decoration:none;color:#E3F0EE}
+.logo svg{width:36px;height:36px;display:block}
+nav a.l{color:#9BB6B8;text-decoration:none;margin-left:22px;font-size:.95rem}
+nav a.l:hover{color:#fff}
+.hero .lead{font-size:1.2rem;color:#A9C2C4;margin:22px 0 28px;max-width:54ch}
+.btn{display:inline-block;background:#E0B04A;color:#081F26;padding:13px 22px;border-radius:6px;text-decoration:none;font-weight:600;margin:0 8px 10px 0}
+.btn.ghost{background:transparent;color:#E3F0EE;border:1.5px solid #5E8286;padding:11.5px 20.5px}
+.hm-card{margin-top:40px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:18px 18px 14px}
+.hm-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-bottom:12px}
+.hm-top strong{font-size:1.02rem}
+.hm-top .tag{color:#9BB6B8}
+.hm{display:grid;grid-template-columns:42px repeat(24,1fr);gap:3px;align-items:center}
+.hm .n{font-size:.78rem;color:#9BB6B8}
+.hm button{aspect-ratio:1;border:0;border-radius:3px;padding:0;cursor:pointer;min-width:0}
+.hm button.on{outline:2px solid #fff;outline-offset:1px;position:relative;z-index:1}
+.axl{display:flex;justify-content:space-between;padding-left:45px;font-size:.78rem;color:#9BB6B8;margin-top:6px}
+.ro{margin:14px 0 0;min-height:1.6em;font-size:.98rem;max-width:none}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:#9BB6B8;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.hero .up{color:#F28B74}.hero .dn{color:#5CC2C9}
+.waves{position:absolute;left:0;right:0;bottom:-1px;height:100px;pointer-events:none}
+.waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:drift 28s linear infinite}
+.waves svg+svg{animation-duration:19s;animation-direction:reverse}
+@keyframes drift{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.waves svg{animation:none}}
+section{padding:78px 0 0}
+.bento{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:26px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card.big{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
+.msg{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:4px 14px 14px 14px;padding:14px 16px;margin-top:18px;font-size:.97rem}
+.msg small{display:block;color:var(--muted);margin-top:6px}
+.sp{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:10px}
+.sp th,.sp td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.sp th{color:var(--muted);font-weight:500;font-size:.82rem}
+.sp tr:last-child td{border-bottom:0}
+.up{color:var(--coral)}.dn{color:var(--teal)}
+svg.liq{width:100%;height:auto;display:block;margin-top:10px}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:22px}
+table.t{border-collapse:collapse;width:100%;min-width:480px}
+.t th,.t td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:.97rem}
+.t th{font-weight:600;color:var(--muted);font-size:.88rem}
+.t tr:last-child td{border-bottom:0}
+.t td:first-child{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px;margin-top:20px}
+ul.c{list-style:none;padding:0;margin:0}
+ul.c li{padding:12px 0;border-bottom:1px solid var(--line)}
+ul.c li:last-child{border-bottom:0}
+.warn{background:var(--surface);border-left:4px solid var(--coral);padding:16px 20px;border-radius:0 8px 8px 0;margin-top:22px}
+.road{list-style:none;margin:26px 0 0;padding:0 0 0 26px;border-left:2px solid var(--line)}
+.road li{position:relative;padding:0 0 26px 18px}
+.road li::before{content:"";position:absolute;left:-35px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.road li.done::before{background:var(--brass);border-color:var(--brass)}
+.road li.next::before{border-color:var(--brass)}
+.road b{font-family:Fraunces,Georgia,serif;font-size:1.12rem;font-weight:600}
+.st{font-size:.82rem;color:var(--muted);margin-left:8px}
+.road p{margin:2px 0 0;color:var(--muted)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;cursor:pointer}
+details p{margin:10px 0 0}
+.cta{margin-top:90px;background:linear-gradient(180deg,#0E3640,#081F26);color:#E3F0EE;padding:64px 0 56px}
+.cta p{color:#A9C2C4}
+.cta a:not(.btn){color:#E3F0EE}
+footer{background:#081F26;color:#8FA9AB;font-size:.9rem;padding:0 0 44px}
+footer a{color:#E3F0EE}
+@media (max-width:760px){.bento{grid-template-columns:1fr}.card.big{grid-row:auto}nav a.x{display:none}nav a.l{margin-left:16px}.hm{gap:2px;grid-template-columns:36px repeat(24,1fr)}.axl{padding-left:38px}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+<div class="wrap">
+<nav><a class="logo" href="#top" aria-label="Tide home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#E3F0EE"/><path d="M80 300C130 190 210 190 256 280S370 380 432 236" fill="none" stroke="#081F26" stroke-width="34" stroke-linecap="round"/><circle cx="432" cy="236" r="30" fill="#E0B04A"/></svg>Tide</a>
+<div><a class="l" href="#tools">Tools</a><a class="l" href="#token">Token</a><a class="l x" href="#roadmap">Roadmap</a><a class="l x" href="#faq">FAQ</a><a class="l" href="https://t.me/tidealerts">Alerts</a><a class="l" href="https://github.com/tide-elysium/tide">GitHub</a></div></nav>
+<div style="padding-top:34px">
+<h1>Read the tide before it turns.</h1>
+<p class="lead">Tide watches funding and liquidations on Hyperliquid markets and messages you when one side gets crowded. $TIDE is the utility token on Elysium that unlocks more alerts, deeper history and the API.</p>
+<a class="btn" href="https://t.me/tidealerts">Join the alert channel</a><a class="btn ghost" href="#tools">See what it does</a>
+</div>
+<div class="hm-card">
+<div class="hm-top"><strong>The tide table: hourly funding, last 24 hours</strong><span class="tag">Sample data. Tap or hover a cell.</span></div>
+<div class="hm" id="hm" role="group" aria-label="Funding heatmap, sample data"></div>
+<div class="axl"><span>24h ago</span><span>now</span></div>
+<p class="ro" id="ro" aria-live="polite"></p>
+<div class="leg"><span><i style="background:rgba(92,194,201,.9)"></i>Shorts paying</span><span><i style="background:rgba(240,138,100,.9)"></i>Longs paying</span><span>Brighter means further from zero</span></div>
+</div>
+</div>
+<div class="waves" aria-hidden="true">
+<svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 55Q150 5 300 55T600 55T900 55T1200 55T1500 55T1800 55T2100 55T2400 55V100H0Z" fill="rgba(92,194,201,.2)"/></svg>
+<svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 70Q150 30 300 70T600 70T900 70T1200 70T1500 70T1800 70T2100 70T2400 70V100H0Z" fill="var(--bg)"/></svg>
+</div>
+</header>
+
+<main class="wrap">
+<section id="tools">
+<h2>Free tools show you a number. Tide tells you when to look.</h2>
+<p class="muted">Hyperliquid settles funding every hour. When it swings far from zero, one side is paying to stay in, and that is often where reversals and liquidation cascades begin, though funding alone does not predict them.</p>
+<p class="tag"><strong>Status:</strong> carry alerts are live in the Telegram channel. The dashboard and the other tools are in development. Every number on this page is sample data.</p>
+<div class="bento">
+<div class="card big">
+<div><h3>Carry alerts</h3>
+<p class="muted">Tide compares hourly funding on Hyperliquid with Binance and posts to Telegram only when the gap beats trading costs within about two days. Each alert says which side to take, the gap per year and the break-even time.</p></div>
+<div class="msg"><b>Tide carry: XMR</b><br>Hyperliquid -0.0388%/h, Binance +0.0013%/h. Gap about 351% a year. Long on Hyperliquid, short on Binance. Costs earned back in about 5 hours.<small>Shortened from a real alert posted on 29 Nov 2026. Not financial advice.</small></div>
+</div>
+<div class="card"><h3>Liquidation surf</h3>
+<p class="muted" style="margin-bottom:0">Longs and shorts closed out, hour by hour.</p>
+<svg class="liq" id="liq" viewBox="0 0 320 120" role="img" aria-label="Sample chart of hourly long and short liquidations"></svg>
+<span class="tag">Sample data. Above the line longs, below the line shorts.</span></div>
+<div class="card"><h3>Cross-venue spread</h3>
+<p class="muted" style="margin-bottom:0">Hyperliquid funding against Binance on the same hourly basis.</p>
+<table class="sp"><thead><tr><th>Market</th><th>Hyperliquid</th><th>Binance</th><th>Gap per year</th></tr></thead><tbody>
+<tr><td>HYPE</td><td>+0.0310%</td><td>+0.0100%</td><td class="up">+184%</td></tr>
+<tr><td>ETH</td><td>+0.0030%</td><td>+0.0013%</td><td class="up">+15%</td></tr>
+<tr><td>BTC</td><td>+0.0012%</td><td>+0.0013%</td><td class="dn">-1%</td></tr></tbody></table>
+<span class="tag">Sample data, per hour.</span></div>
+</div>
+</section>
+
+<section id="token">
+<h2>$TIDE is a tool pass, not a yield promise</h2>
+<div class="two">
+<div><h3>What holders get</h3><p class="muted">The free product works without the token. Holding $TIDE raises the limits.</p>
+<div class="tablebox" style="margin-top:12px"><table class="t"><thead><tr><th>Feature</th><th>Free</th><th>$TIDE holder</th></tr></thead><tbody>
+<tr><td>Alerts</td><td>3</td><td>50</td></tr><tr><td>History</td><td>7 days</td><td>2 years</td></tr><tr><td>API access</td><td>No</td><td>Yes</td></tr><tr><td>Vote on new metrics</td><td>No</td><td>Yes</td></tr></tbody></table></div>
+<p class="tag" style="margin-top:10px">Planned limits. Numbers can change before launch.</p></div>
+<div><h3>Launch commitments</h3>
+<ul class="c"><li>Contracts verified on the Elysium explorer before launch</li><li>No operator wallet holds user funds; the app is non-custodial</li><li>Supply and allocation published in full before any sale</li><li>No APY, no staking rewards, no guaranteed return</li></ul></div>
+</div>
+<div class="tablebox"><table class="t"><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Token</td><td>Tide ($TIDE)</td></tr><tr><td>Network</td><td>Elysium, Hyperliquid’s L2 (EVM)</td></tr><tr><td>Contract address</td><td>Not deployed yet</td></tr><tr><td>Total supply and allocation</td><td>To be published before launch</td></tr><tr><td>Liquidity</td><td>To be published before launch</td></tr></tbody></table></div>
+<div class="warn"><strong>Risk.</strong> Crypto tokens can lose all their value. $TIDE is a utility token for a software product and is not an investment. Never put in money you cannot afford to lose.</div>
+</section>
+
+<section id="roadmap">
+<h2>Product first, token after</h2>
+<ol class="road">
+<li class="done"><b>Site and public code</b><span class="st">Done</span><p>This page and the repository on GitHub.</p></li>
+<li class="next"><b>Free Telegram alert bot</b><span class="st">In testing</span><p>Carry alerts comparing Hyperliquid and Binance funding are live in the public channel <a href="https://t.me/tidealerts">t.me/tidealerts</a>. Liquidation alerts come next.</p></li>
+<li><b>Live dashboard</b><span class="st">Planned</span><p>The tide table with real data, history and the cross-venue spread.</p></li>
+<li><b>$TIDE launch on Elysium</b><span class="st">Planned</span><p>Verified contracts and published supply, once people are already using the product.</p></li>
+<li><b>Holder tiers and API</b><span class="st">Planned</span><p>Higher limits for holders, switched on only when they ship.</p></li>
+</ol>
+</section>
+
+<section id="faq">
+<h2>Questions</h2>
+<details><summary>Why “Tide”?</summary><p>Funding resets every hour in regular cycles, and liquidations hit like waves when the tide turns. The project is built for Elysium, the Hyperliquid L2 launched by Kinetiq.</p></details>
+<details><summary>Do I need $TIDE to use the tools?</summary><p>No. The free tier covers the basics. $TIDE unlocks higher limits and deeper history.</p></details>
+<details><summary>Does Tide hold my funds?</summary><p>No. Tide reads public market data. It never asks for your keys and never holds your trading funds.</p></details>
+<details><summary>Where does the data come from?</summary><p>From the public APIs of Hyperliquid and Binance. The live dashboard is not connected yet, and every number on this page is sample data.</p></details>
+<details><summary>Is Tide affiliated with Hyperliquid or Kinetiq?</summary><p>No. Tide is an independent project built on Elysium.</p></details>
+<details><summary>Is this financial advice?</summary><p>No. Tide shows market data. What you do with it is your decision and your risk.</p></details>
+</section>
+</main>
+
+<div class="cta"><div class="wrap">
+<h2>Follow the build</h2>
+<p>The code is public from day one. Questions and ideas are welcome.</p>
+<a class="btn" href="https://t.me/tidealerts">Join the alerts</a><a class="btn ghost" href="https://github.com/tide-elysium/tide">Open GitHub</a><a class="btn ghost" href="mailto:tideelysium@proton.me">Email the team</a>
+</div></div>
+<footer><div class="wrap" style="padding-top:26px">Tide is an independent project built for Elysium and is not affiliated with Hyperliquid or Kinetiq. Nothing on this page is financial advice. Contact: <a href="mailto:tideelysium@proton.me">tideelysium@proton.me</a></div></footer>
+
+<script>
+(function(){
+var M=[["BTC",.012,.6,.004],["ETH",.018,1.9,.002],["HYPE",.025,3.1,-.003],["SOL",.02,4.4,.006],["ARB",.015,5.2,-.005],["DOGE",.022,.2,.003],["SUI",.019,2.6,-.002],["AVAX",.016,3.8,.004]];
+function v(m,h){return m[1]*Math.sin(2*Math.PI*h/24+m[2])+m[1]*.4*Math.sin(2*Math.PI*h/7+m[2]*2)+m[3]}
+function f(x){return(x>=0?"+":"")+x.toFixed(4)+"%"}
+var g=document.getElementById("hm"),ro=document.getElementById("ro"),sel,best,bv=0;
+M.forEach(function(m){var n=document.createElement("span");n.className="n";n.textContent=m[0];g.appendChild(n);
+for(var h=0;h<24;h++){(function(h){var x=v(m,h),b=document.createElement("button"),a=.14+.86*Math.min(1,Math.abs(x)/.035),when=h===23?"now":(23-h)+"h ago";
+b.type="button";b.style.background=(x>=0?"rgba(240,138,100,":"rgba(92,194,201,")+a+")";
+b.setAttribute("aria-label",m[0]+", "+when+", "+f(x)+" per hour");
+var s=function(){if(sel)sel.classList.remove("on");sel=b;b.classList.add("on");
+ro.innerHTML="<b>"+m[0]+"</b>, "+when+": <span class=\""+(x>=0?"up":"dn")+"\">"+f(x)+"</span> per hour, "+(x>=0?"longs paying":"shorts paying")+", about "+Math.abs(x*8760).toFixed(0)+"% a year"};
+b.onmouseenter=s;b.onfocus=s;b.onclick=s;
+if(Math.abs(x)>bv){bv=Math.abs(x);best=s}
+g.appendChild(b)})(h)}});
+if(best)best();
+var q=document.getElementById("liq"),o='<line x1="0" x2="320" y1="60" y2="60" stroke="var(--line)"/>';
+for(var i=0;i<16;i++){var l=14+Math.abs(Math.sin(i*1.3+2))*44,s2=8+Math.abs(Math.sin(i*.9))*40,x0=6+i*19.5;
+o+='<rect x="'+x0+'" y="'+(60-l)+'" width="11" height="'+l+'" rx="2" fill="var(--coral)"/><rect x="'+x0+'" y="61" width="11" height="'+s2+'" rx="2" fill="var(--teal)"/>'}
+q.innerHTML=o;
+})();
+</script>
+</body>
+</html>
