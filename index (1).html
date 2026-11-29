@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061A20">
+<title>Tide – live funding gaps on Hyperliquid</title>
+<meta name="description" content="Live funding gaps between Hyperliquid and Binance, with the public track record of every alert. Free alerts on Telegram.">
+<meta property="og:title" content="Tide – live funding gaps on Hyperliquid">
+<meta property="og:description" content="Live carry radar and public alert history. Free Telegram alerts.">
+<link rel="icon" href="tide-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#061A20;--bg2:#08232B;--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.075);--line:rgba(255,255,255,.11);--ink:#E8F3F1;--muted:#9DB8BA;--teal:#5CC2C9;--gold:#E0B04A;--coral:#F28B74;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+radial-gradient(900px 600px at 12% -5%,rgba(20,112,122,.42),transparent 60%),
+radial-gradient(700px 500px at 95% 8%,rgba(224,176,74,.13),transparent 60%),
+radial-gradient(900px 700px at 50% 110%,rgba(20,112,122,.28),transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;
+-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));position:relative}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.08;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.7rem,7.4vw,5.6rem);font-weight:700;max-width:13ch}
+h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:600;margin-bottom:.4em}
+h3{font-size:1.28rem;font-weight:600;margin-bottom:.35em}
+p{margin:0 0 1em;max-width:64ch}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.muted{color:var(--muted)}.tag{font-size:.84rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.grad{background:linear-gradient(100deg,var(--teal),#B8EDE4 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(6,26,32,.62);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;justify-content:space-between;align-items:center;height:68px}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 1.5rem Fraunces,Georgia,serif;text-decoration:none;color:var(--ink)}
+.logo svg{width:34px;height:34px;display:block}
+.nav .links{display:flex;align-items:center;gap:26px}
+.nav .links a{color:var(--muted);text-decoration:none;font-size:.95rem}
+.nav .links a:hover{color:#fff}
+.nav .links a.pill{color:#061A20;background:var(--gold);padding:9px 16px;border-radius:999px;font-weight:600}
+.nav .links a.pill:hover{color:#061A20;filter:brightness(1.08)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#061A20;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:600;margin:0 10px 12px 0;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 30px -8px rgba(224,176,74,.55)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px -8px rgba(224,176,74,.7)}
+.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:13px 23px}
+.btn.ghost:hover{background:var(--glass2);border-color:rgba(255,255,255,.28)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+/* hero */
+.hero{padding:76px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);padding:7px 14px 7px 12px;border-radius:999px;font-size:.86rem;color:#BFD8D8;margin-bottom:26px}
+.dot{width:9px;height:9px;border-radius:50%;background:#4ADE9B;box-shadow:0 0 0 0 rgba(74,222,155,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(74,222,155,0)}100%{box-shadow:0 0 0 0 rgba(74,222,155,0)}}
+.hero .lead{font-size:1.25rem;color:#B7CFD0;margin:26px 0 32px;max-width:56ch}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:44px}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px 20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.chip small{display:block;color:var(--muted);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.chip b{display:block;font:600 1.7rem "JetBrains Mono",monospace;margin-top:4px;letter-spacing:-.02em}
+.chip span{font-size:.86rem;color:var(--muted)}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);background:rgba(255,255,255,.025);overflow:hidden;margin-top:34px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker .tr{display:flex;width:max-content;animation:scroll 60s linear infinite;padding:13px 0}
+.ticker .it{display:inline-flex;gap:10px;align-items:baseline;padding:0 28px;font:500 .9rem "JetBrains Mono",monospace;white-space:nowrap;color:#C8DCDC}
+.ticker .it b{color:#fff}
+.ticker .it em{font-style:normal;color:var(--gold)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:96px 0 0}
+.kick{font:500 .8rem "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:block}
+.sub{color:var(--muted);font-size:1.1rem;max-width:62ch}
+
+/* glass card with glow edge */
+.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:26px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .2s,border-color .2s,background .2s}
+.card:hover{border-color:rgba(224,176,74,.4);background:var(--glass2)}
+.glow{position:relative}
+.glow::before{content:"";position:absolute;inset:-1px;border-radius:23px;padding:1px;background:linear-gradient(140deg,rgba(92,194,201,.7),rgba(255,255,255,.06) 40%,rgba(224,176,74,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+/* radar */
+.radar{margin-top:44px;padding:22px 22px 16px}
+.rd-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:12px}
+.rd-top strong{font-size:1.1rem;display:flex;align-items:center;gap:10px}
+.rd-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.rd{width:100%;border-collapse:collapse;min-width:760px;font-size:.93rem}
+.rd th,.rd td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rd th{font-weight:500;color:var(--muted);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.rd td{font-family:"JetBrains Mono",monospace;font-size:.88rem}
+.rd td.m{font-family:"Instrument Sans",sans-serif;font-weight:600;font-size:1rem}
+.rd td.su{font-family:"Instrument Sans",sans-serif;color:#B7CFD0}
+.rd tr:last-child td{border-bottom:0}
+.rd tr.sig td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.rd tr.sig{background:linear-gradient(90deg,rgba(224,176,74,.1),transparent 60%)}
+.rd tr:hover{background:rgba(255,255,255,.04)}
+.bar{display:inline-block;vertical-align:middle;width:70px;height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-left:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.up{color:var(--coral)}.dn{color:var(--teal)}
+.msgline{padding:14px 2px 4px;color:#B7CFD0;margin:0}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:40px}
+.step .n{font:600 .95rem "JetBrains Mono",monospace;color:var(--gold)}
+.step .ic{width:52px;height:52px;border-radius:16px;background:linear-gradient(140deg,rgba(92,194,201,.25),rgba(92,194,201,.05));border:1px solid rgba(92,194,201,.35);display:flex;align-items:center;justify-content:center;margin:14px 0 18px}
+.step .ic svg{width:26px;height:26px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.step p{color:var(--muted);margin:0}
+
+/* record */
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:36px 0 8px}
+.stat div{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:22px}
+.stat b{display:block;font:600 2rem "JetBrains Mono",monospace;letter-spacing:-.03em;background:linear-gradient(100deg,var(--teal),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.stat small{color:var(--muted)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:var(--glass);margin-top:20px}
+table.t{border-collapse:collapse;width:100%;min-width:640px}
+.t th,.t td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:.92rem;white-space:nowrap}
+.t td{font-family:"JetBrains Mono",monospace;font-size:.86rem}
+.t th{font-weight:500;color:var(--muted);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.t tr:last-child td{border-bottom:0}
+.t td:nth-child(2){font-family:"Instrument Sans",sans-serif;font-weight:600;font-size:.98rem}
+
+/* principles */
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:40px}
+.grid4 .card h3{display:flex;align-items:center;gap:10px}
+.grid4 .card p{color:var(--muted);margin:0}
+.tick{width:22px;height:22px;border-radius:50%;background:rgba(74,222,155,.16);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tick svg{width:12px;height:12px;stroke:#4ADE9B;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* token */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:34px}
+ul.c{list-style:none;padding:0;margin:0}
+ul.c li{padding:12px 0;border-bottom:1px solid var(--line);color:#C8DCDC}
+ul.c li:last-child{border-bottom:0}
+.warn{background:rgba(242,139,116,.08);border:1px solid rgba(242,139,116,.3);padding:18px 22px;border-radius:18px;margin-top:22px;color:#E5CFC8}
+.warn strong{color:var(--coral)}
+
+/* faq */
+.faq{margin-top:34px;display:grid;gap:12px}
+details{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:0 22px;transition:border-color .2s}
+details[open]{border-color:rgba(92,194,201,.4)}
+summary{font-weight:600;cursor:pointer;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:18px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 1.5rem "JetBrains Mono",monospace;color:var(--gold);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 20px;color:var(--muted)}
+
+/* cta + footer */
+.cta{margin-top:110px;position:relative}
+.cta .box{position:relative;overflow:hidden;border-radius:30px;padding:64px 40px;text-align:center;background:linear-gradient(160deg,rgba(20,112,122,.5),rgba(8,35,43,.7) 55%,rgba(224,176,74,.16));border:1px solid var(--line)}
+.cta .box::before{content:"";position:absolute;left:50%;top:-40%;width:640px;height:640px;transform:translateX(-50%);background:radial-gradient(circle,rgba(92,194,201,.28),transparent 65%);pointer-events:none}
+.cta .box>*{position:relative}
+.cta h2{margin-bottom:.3em}
+.cta p{margin:0 auto 28px;color:#B7CFD0}
+.cta .btns{display:flex;flex-wrap:wrap;justify-content:center}
+footer{color:#8FA9AB;font-size:.9rem;padding:70px 0 54px}
+.fw{display:grid;gap:22px;padding-top:34px;border-top:1px solid var(--line)}
+.fb{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.fb .logo{font-size:1.25rem}.fb .logo svg{width:30px;height:30px}
+.soc{display:flex;gap:12px}
+.soc a{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--glass);transition:background .15s,border-color .15s,transform .15s}
+.soc a:hover{background:var(--glass2);border-color:var(--gold);transform:translateY(-2px)}
+.soc svg{width:20px;height:20px;fill:var(--ink)}
+.disc{margin:0;max-width:64ch;line-height:1.55;font-size:.82rem}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ticker .tr{animation:none}.dot{animation:none}.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (max-width:760px){.nav .links a:not(.pill){display:none}.hero{padding-top:52px}section{padding-top:72px}.cta .box{padding:48px 22px}.radar{padding:16px 14px 12px}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap in">
+<a class="logo" href="#top" aria-label="Tide home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#E8F3F1"/><path d="M80 300C130 190 210 190 256 280S370 380 432 236" fill="none" stroke="#08232B" stroke-width="34" stroke-linecap="round"/><circle cx="432" cy="236" r="30" fill="#E0B04A"/></svg>Tide</a>
+<div class="links"><a href="#radar">Radar</a><a href="#how">How it works</a><a href="#record">Track record</a><a href="#faq">FAQ</a><a class="pill" href="https://t.me/tidealerts">Get alerts</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="eyebrow rv"><span class="dot"></span><span id="eb">Live data from Hyperliquid</span></div>
+<h1 class="rv">Read the tide <span class="grad">before it turns.</span></h1>
+<p class="lead rv">Live funding gaps between Hyperliquid and Binance, and the public record of every alert Tide has sent. Free alerts on Telegram.</p>
+<div class="rv"><a class="btn" href="https://t.me/tidealerts">Join the alert channel</a><a class="btn ghost" href="#record">See the track record</a></div>
+<div class="chips rv">
+<div class="chip"><small>Biggest gap now</small><b id="c1">–</b><span id="c1s">loading</span></div>
+<div class="chip"><small>Markets over the rule</small><b id="c2">–</b><span>60%+ a year, costs back in 48 h</span></div>
+<div class="chip"><small>Signals on record</small><b id="c3">–</b><span>every one stays public</span></div>
+<div class="chip"><small>Last update</small><b id="c4">–</b><span>refreshed every 5 minutes</span></div>
+</div>
+</div>
+<div class="ticker" aria-hidden="true"><div class="tr" id="tk"></div></div>
+</header>
+
+<main class="wrap">
+<section id="radar" style="padding-top:70px">
+<span class="kick rv">Carry radar</span>
+<h2 class="rv">Where the market pays the most to wait</h2>
+<p class="sub rv">The 15 biggest funding gaps between Hyperliquid and Binance, right now. A gold edge means the market passes Tide's alert rule.</p>
+<div class="card glow radar rv">
+<div class="rd-top"><strong><span class="dot"></span>Live radar</strong><span class="tag" id="upd">Loading</span></div>
+<div class="rd-scroll"><table class="rd"><thead><tr><th>Market</th><th>Hyperliquid / h</th><th>Binance / h</th><th>Gap per year</th><th>Costs back in</th><th>Open interest</th><th>Setup that collects the gap</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="msgline" id="rmsg">Loading live data.</p>
+<p class="tag" style="margin:6px 0 0">Alert rule: at least 60% a year and costs (assumed 0.20% round trip) earned back within 48 hours. Hyperliquid markets with over $10M open interest that also trade on Binance.</p>
+</div>
+</section>
+
+<section id="how">
+<span class="kick rv">How it works</span>
+<h2 class="rv">Three steps, every five minutes</h2>
+<div class="steps">
+<div class="card step rv"><span class="n">01</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Read</h3><p>Tide reads funding rates on Hyperliquid and Binance for every market that trades on both.</p></div>
+<div class="card step rv"><span class="n">02</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></div><h3>Filter</h3><p>Only gaps big enough to pay back trading costs within two days, in liquid markets, make the cut.</p></div>
+<div class="card step rv"><span class="n">03</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><h3>Alert</h3><p>When a market passes, Tide posts it to Telegram, then checks the gap again after 1, 6 and 24 hours.</p></div>
+</div>
+</section>
+
+<section id="record">
+<span class="kick rv">Track record</span>
+<h2 class="rv">Every alert, and what happened next</h2>
+<p class="sub rv">Each time a market passes the alert rule, Tide records it and checks the same gap again after 1, 6 and 24 hours. Nothing is edited afterwards. A gap that disappears in an hour is not an opportunity, so this page shows how often that happens.</p>
+<div class="stat rv" id="stat"></div>
+<div class="tablebox rv"><table class="t"><thead><tr><th>Signal</th><th>Market</th><th>Setup</th><th>Gap at signal</th><th>After 1 h</th><th>After 6 h</th><th>After 24 h</th></tr></thead><tbody id="hist"></tbody></table></div>
+<p class="tag" style="margin-top:12px" id="hmsg"></p>
+<p class="tag">Figures are the same-direction gap per year. A value near zero or below means the gap closed or flipped. Data is checked every 5 minutes, so signals can be a few minutes late.</p>
+</section>
+
+<section id="principles">
+<span class="kick rv">Principles</span>
+<h2 class="rv">Built to be checked, not trusted</h2>
+<div class="grid4">
+<div class="card rv"><h3><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>Free</h3><p>The radar and the Telegram alerts cost nothing and need no account or wallet.</p></div>
+<div class="card rv"><h3><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>Open record</h3><p>Wins and losses are logged the same way. Nobody can quietly delete a bad call.</p></div>
+<div class="card rv"><h3><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>Open code</h3><p>The data job runs in public on GitHub. Read it, copy it, question it.</p></div>
+<div class="card rv"><h3><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>No custody</h3><p>Tide only reads public market data. It never holds funds or asks for keys.</p></div>
+</div>
+</section>
+
+<section id="token">
+<span class="kick rv">Token</span>
+<h2 class="rv">$TIDE is a tool pass, not a yield promise</h2>
+<div class="two">
+<div class="card rv"><h3>Planned</h3><p class="muted">The radar and the Telegram alerts are free and need no token. If $TIDE launches, holding it would raise limits.</p>
+<ul class="c"><li>More custom alerts</li><li>Longer history</li><li>API access</li></ul>
+<p class="tag" style="margin:14px 0 0">Not launched. Nothing is on sale.</p></div>
+<div class="card rv"><h3>Commitments</h3>
+<ul class="c"><li>Contracts verified on the Elysium explorer before any launch</li><li>Tide never holds user funds or asks for keys</li><li>Supply and allocation published in full before any sale</li><li>No APY, no staking rewards, no guaranteed return</li></ul></div>
+</div>
+<div class="warn rv"><strong>Risk.</strong> Carry trades need margin on two exchanges, funding changes every hour, and prices can move apart. Crypto tokens can lose all their value. Nothing here is financial advice.</div>
+</section>
+
+<section id="faq">
+<span class="kick rv">FAQ</span>
+<h2 class="rv">Questions</h2>
+<div class="faq">
+<details class="rv"><summary>What is a funding carry setup?</summary><p>Perpetual futures pay funding between longs and shorts. When Hyperliquid and Binance pay very different rates for the same coin, a trader can be long on one and short on the other and collect the difference. It is hedged against price, not against changes in funding, margin calls or fees.</p></details>
+<details class="rv"><summary>Where does the data come from?</summary><p>From Hyperliquid's public API, which also reports Binance funding rates, read every 5 minutes. The code is open: github.com/tide-elysium/tide.</p></details>
+<details class="rv"><summary>Does Tide hold my funds?</summary><p>No. Tide only reads public market data and never asks for keys.</p></details>
+<details class="rv"><summary>Is Tide affiliated with Hyperliquid, Binance or Kinetiq?</summary><p>No. Tide is an independent project built for Elysium.</p></details>
+<details class="rv"><summary>Is this financial advice?</summary><p>No. Tide shows market data. What you do with it is your decision and your risk.</p></details>
+</div>
+</section>
+
+<div class="cta rv"><div class="box">
+<span class="kick">Free on Telegram</span>
+<h2>Get the alerts</h2>
+<p>One message when a market passes the rule. No noise, no account, and the code is public.</p>
+<div class="btns"><a class="btn" href="https://t.me/tidealerts">Join the alerts</a><a class="btn ghost" href="https://x.com/readthetide">Follow on X</a><a class="btn ghost" href="https://github.com/tide-elysium/tide">Open GitHub</a></div>
+</div></div>
+</main>
+
+<footer><div class="wrap fw">
+<div class="fb"><a class="logo" href="#top" aria-label="Tide home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#E8F3F1"/><path d="M80 300C130 190 210 190 256 280S370 380 432 236" fill="none" stroke="#08232B" stroke-width="34" stroke-linecap="round"/><circle cx="432" cy="236" r="30" fill="#E0B04A"/></svg>Tide</a><span>Read the tide before it turns.</span></div>
+<div class="soc"><a href="https://t.me/tidealerts" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a><a href="https://x.com/readthetide" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/tide-elysium/tide" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div>
+<p class="disc">Tide is an independent project built for Elysium and is not affiliated with Hyperliquid, Binance or Kinetiq. Nothing on this page is financial advice.</p>
+</div></footer>
+
+<script>
+(function(){
+document.documentElement.classList.add("js");
+var BASE="https://raw.githubusercontent.com/tide-elysium/tide/data/";
+function el(id){return document.getElementById(id)}
+function pct(x,d){return (x>=0?"+":"")+x.toFixed(d)+"%"}
+function usd(x){return x>=1e9?"$"+(x/1e9).toFixed(1)+"B":x>=1e6?"$"+(x/1e6).toFixed(1)+"M":"$"+Math.round(x/1e3)+"K"}
+function ago(iso){var s=(Date.now()-new Date(iso).getTime())/1000;return s<90?"under a minute ago":s<5400?Math.round(s/60)+" min ago":s<172800?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago"}
+function agoShort(iso){var s=(Date.now()-new Date(iso).getTime())/1000;return s<90?"now":s<5400?Math.round(s/60)+" min":s<172800?Math.round(s/3600)+" h":Math.round(s/86400)+" d"}
+function td(tr,t,c){var d=document.createElement("td");d.textContent=t;if(c)d.className=c;tr.appendChild(d);return d}
+function getJ(name){return fetch(BASE+name+"?t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function setup(gap){return gap>0?"Short Hyperliquid, long Binance":"Long Hyperliquid, short Binance"}
+
+/* reveal on scroll */
+var rv=document.querySelectorAll(".rv");
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.08,rootMargin:"0px 0px -40px 0px"});
+ rv.forEach(function(n){io.observe(n)});
+}else{rv.forEach(function(n){n.classList.add("in")})}
+
+getJ("radar.json").then(function(d){
+ el("upd").textContent="Updated "+ago(d.updated);
+ el("c4").textContent=agoShort(d.updated);
+ el("eb").textContent="Live · updated "+ago(d.updated);
+ if(d.error){el("rmsg").textContent="Data source unavailable right now ("+d.error+"). The next update will retry.";el("c1s").textContent="unavailable";return}
+ var rows=d.rows||[];
+ var tb=el("rows");tb.textContent="";
+ rows.slice(0,15).forEach(function(r){var tr=document.createElement("tr");if(r.signal)tr.className="sig";
+  td(tr,r.coin,"m");td(tr,pct(r.hl,4),r.hl>=0?"up":"dn");td(tr,pct(r.bn,4),r.bn>=0?"up":"dn");
+  var a=td(tr,Math.round(r.apr)+"%");var bar=document.createElement("span");bar.className="bar";var i=document.createElement("i");i.style.width=Math.min(100,r.apr)+"%";bar.appendChild(i);a.appendChild(bar);
+  td(tr,r.be==null?"-":r.be.toFixed(1)+" h");td(tr,usd(r.oi));td(tr,setup(r.gap),"su");tb.appendChild(tr)});
+ var n=rows.filter(function(r){return r.signal}).length;
+ el("rmsg").textContent=n?"":"No market passes the alert rule right now. The biggest gaps are shown above.";
+ el("c2").textContent=String(n);
+ if(rows[0]){el("c1").textContent=rows[0].coin+" "+Math.round(rows[0].apr)+"%";el("c1s").textContent="per year, "+(rows[0].gap>0?"short HL / long BN":"long HL / short BN")}
+ var tk=el("tk");tk.textContent="";
+ var items=rows.slice(0,12);
+ for(var k=0;k<2;k++){items.forEach(function(r){var s=document.createElement("span");s.className="it";
+  var b=document.createElement("b");b.textContent=r.coin;var e=document.createElement("em");e.textContent=Math.round(r.apr)+"% / yr";
+  var g=document.createElement("span");g.textContent=(r.signal?"● signal":"gap "+(r.gap>0?"+":"")+r.gap.toFixed(4)+"%/h");
+  s.appendChild(b);s.appendChild(e);s.appendChild(g);tk.appendChild(s)})}
+}).catch(function(){el("upd").textContent="Unavailable";el("c4").textContent="–";el("eb").textContent="Live data not available yet";el("rmsg").textContent="Live data has not started yet. It appears here after the first update."});
+
+getJ("history.json").then(function(h){
+ var s=(h.signals||[]).slice().sort(function(a,b){return b.start-a.start});
+ el("c3").textContent=String(s.length);
+ var st=el("stat");st.textContent="";
+ [["1h","1 hour"],["6h","6 hours"],["24h","24 hours"]].forEach(function(k){
+  var done=s.filter(function(x){return x.checks&&x.checks[k[0]]!=null});
+  var held=done.filter(function(x){return x.checks[k[0]]>=0.5*x.apr0}).length;
+  var box=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");
+  b.textContent=done.length?held+" of "+done.length:"No data yet";sm.textContent="signals kept at least half the gap after "+k[1];
+  box.appendChild(b);box.appendChild(sm);st.appendChild(box)});
+ var tb=el("hist");tb.textContent="";
+ s.slice(0,15).forEach(function(x){var tr=document.createElement("tr");
+  td(tr,new Date(x.start*1000).toISOString().slice(0,16).replace("T"," ")+" UTC");td(tr,x.coin);
+  td(tr,x.side==="short_hl"?"Short HL, long BN":"Long HL, short BN");td(tr,Math.round(x.apr0)+"%");
+  ["1h","6h","24h"].forEach(function(k){var v=x.checks?x.checks[k]:null;td(tr,v==null?"-":Math.round(v)+"%",v!=null&&v<0.5*x.apr0?"up":"")});
+  tb.appendChild(tr)});
+ el("hmsg").textContent=s.length<10?"The record is just starting: "+s.length+" signal"+(s.length===1?"":"s")+" tracked so far. Percentages become meaningful with more history.":"";
+}).catch(function(){el("c3").textContent="0";el("hmsg").textContent="The record starts with the first alert."});
+})();
+</script>
+</body>
+</html>
