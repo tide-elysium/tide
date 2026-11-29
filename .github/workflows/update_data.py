@@ -1,38 +1,121 @@
-name: update-radar
+#!/usr/bin/env python3
+"""Tide radar data job.
 
-on:
-  schedule:
-    - cron: "*/5 * * * *"
-  workflow_dispatch:
+Reads funding from Hyperliquid (own and Binance's, via predictedFundings), writes radar.json (current gaps) and
+history.json (every signal and how its gap evolved after 1h, 6h and 24h) into the
+folder given as first argument. Standard library only, no API keys.
+Run by GitHub Actions every 5 minutes.
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
 
-concurrency:
-  group: radar
+HL_URL = "https://api.hyperliquid.xyz/info"
+H_YEAR = 8760
+MIN_APR = 60.0       # % per year, same rule as the Telegram bot
+COST = 0.20          # % round trip, assumed
+MAX_BE_H = 48.0
+MIN_OI = 10_000_000
+HORIZONS = (1, 6, 24)
+KEEP = 300
 
-permissions:
-  contents: write
 
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+def http_json(url, payload=None, timeout=20):
+    data = None if payload is None else json.dumps(payload).encode()
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
 
-      - name: Fetch data
-        run: |
-          mkdir -p out
-          git fetch origin data || true
-          git show FETCH_HEAD:history.json > out/history.json 2>/dev/null || rm -f out/history.json
-          python3 .github/workflows/update_data.py out
-          ls -la out
 
-      - name: Publish
-        working-directory: out
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git init -q -b data
-          git config user.name tide-bot
-          git config user.email tideelysium@proton.me
-          git add -A
-          git commit -qm "update radar"
-          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" data
+def fetch_hl():
+    meta, ctxs = http_json(HL_URL, {"type": "metaAndAssetCtxs"})
+    out = {}
+    for asset, ctx in zip(meta["universe"], ctxs):
+        if asset.get("isDelisted"):
+            continue
+        try:
+            mark = float(ctx["markPx"])
+            out[asset["name"]] = {"funding": float(ctx["funding"]) * 100,
+                                  "oi_usd": float(ctx["openInterest"]) * mark}
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def fetch_binance():
+    """Binance funding as reported by Hyperliquid's own API (predictedFundings).
+
+    Binance blocks GitHub's servers (HTTP 451), Hyperliquid does not. Returns
+    {coin: % per hour}. Each rate is per its own funding interval (default 8h).
+    """
+    data = http_json(HL_URL, {"type": "predictedFundings"})
+    out = {}
+    for coin, venues in data:
+        for venue, info in venues:
+            if venue != "BinPerp" or not info:
+                continue
+            try:
+                hours = float(info.get("fundingIntervalHours") or 8)
+                out[coin] = float(info["fundingRate"]) * 100 / hours
+            except (KeyError, TypeError, ValueError, ZeroDivisionError):
+                pass
+    return out
+
+
+def build_rows(hl, bn):
+    rows = {}
+    for coin, m in hl.items():
+        if m["oi_usd"] < MIN_OI:
+            continue
+        if coin not in bn:
+            continue
+        gap = m["funding"] - bn[coin]
+        apr = abs(gap) * H_YEAR
+        be = COST / abs(gap) if gap else None
+        rows[coin] = {"coin": coin, "hl": round(m["funding"], 5), "bn": round(bn[coin], 5),
+                      "gap": round(gap, 5), "apr": round(apr, 1),
+                      "be": None if be is None else round(be, 1),
+                      "oi": round(m["oi_usd"]),
+                      "signal": bool(be is not None and apr >= MIN_APR and be <= MAX_BE_H)}
+    return rows
+
+
+def update_history(history, rows, now):
+    sigs = history.setdefault("signals", [])
+    # follow up open signals
+    for s in sigs:
+        age_h = (now - s["start"]) / 3600
+        sign = 1 if s["side"] == "short_hl" else -1
+        for h in HORIZONS:
+            key = "%dh" % h
+            if s["checks"].get(key) is None and age_h >= h:
+                r = rows.get(s["coin"])
+                s["checks"][key] = round(sign * r["gap"] * H_YEAR, 1) if r else 0.0
+    # open new signals
+    for coin, r in rows.items():
+        if not r["signal"]:
+            continue
+        side = "short_hl" if r["gap"] > 0 else "long_hl"
+        recent = any(s["coin"] == coin and s["side"] == side and now - s["start"] < 24 * 3600 for s in sigs)
+        if not recent:
+            sigs.append({"start": int(now), "coin": coin, "side": side, "apr0": r["apr"],
+                         "checks": {"%dh" % h: None for h in HORIZONS}})
+    history["signals"] = sigs[-KEEP:]
+    return history
+
+
+def write(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else "out"
+    os.makedirs(out, exist_ok=True)
+    now = time.time()
+    stamp =
