@@ -2,14 +2,19 @@
 
 Read the tide before it turns.
 
-Tide tracks funding rates and liquidations on Hyperliquid markets and shows when positioning is crowded. $TIDE is the utility token on Elysium (Hyperliquid's L2) that unlocks alerts, history and API access.
+Tide compares hourly funding on Hyperliquid with Binance and posts a Telegram alert when the gap is large enough to beat trading costs within about two days (a funding carry setup). Alerts are public and free: https://t.me/tidealerts
 
 ## Status
 
-- Website: live preview with sample data (`tide.html`)
+- Telegram carry alerts: live. The bot is `tide_bot.py`, standard library only, no API keys.
+- Website: preview with sample data (`tide.html`)
 - Live dashboard: in development
 - Token contract: not deployed yet
 - Contracts will be published here and verified on the Elysium explorer before launch
+
+## Run the bot
+
+Set `TELEGRAM_TOKEN` and `TELEGRAM_CHAT_ID` as environment variables, then run `python3 tide_bot.py`. Never put the token in the code.
 
 ## Principles
 
@@ -20,7 +25,7 @@ Tide tracks funding rates and liquidations on Hyperliquid markets and shows when
 
 ## Risk
 
-Crypto tokens can lose all their value. Nothing here is financial advice.
+Funding changes every hour. Carry trades need margin on two exchanges and can lose money. Crypto tokens can lose all their value. Nothing here is financial advice.
 
 ## Contact
 
